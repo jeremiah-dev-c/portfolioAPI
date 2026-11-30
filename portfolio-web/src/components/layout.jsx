@@ -1,0 +1,25 @@
+import { Link, Outlet } from 'react-router-dom'
+
+const Layout = () => {
+    return (
+        <>
+            <header>
+                <nav>
+                    <ul>
+                        <li><Link to="/">Whoami</Link></li>
+                        <li><Link to="/projects">Projecten</Link></li>
+                        <li><Link to="/blogposts">Blog</Link></li>
+                    </ul>
+                </nav>
+            </header>
+            <main>
+                <Outlet />
+            </main>
+            <footer>
+                <p>© 2026 Jeremiah Okyere</p>
+            </footer>
+        </>
+    )
+}
+
+export default Layout

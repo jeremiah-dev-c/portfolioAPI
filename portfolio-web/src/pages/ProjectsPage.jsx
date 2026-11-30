@@ -1,5 +1,5 @@
 const ProjectsPage = () => {
-    return <h1>Projecten</h1>
+    return <h1 className="pagina-titel">Projecten</h1>
 }
 
 export default ProjectsPage
