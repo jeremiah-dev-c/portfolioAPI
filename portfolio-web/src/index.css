@@ -381,3 +381,25 @@ footer {
 .status-fout {
   color: #b00020;
 }
+
+.detail {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.detail h1 {
+  font-family: "Syne", Arial, sans-serif;
+  margin: 1rem 0 0.5rem;
+}
+
+.detail .meta {
+  color: #666666;
+  margin-bottom: 1rem;
+}
+
+.detail p {
+  line-height: 1.7;
+  color: #444444;
+  margin-bottom: 1rem;
+}
