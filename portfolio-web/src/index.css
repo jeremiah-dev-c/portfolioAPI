@@ -371,3 +371,13 @@ footer {
   display: flex;
   flex-direction: column;
 }
+
+.status {
+  text-align: center;
+  color: #666666;
+  padding: 1rem;
+}
+
+.status-fout {
+  color: #b00020;
+}

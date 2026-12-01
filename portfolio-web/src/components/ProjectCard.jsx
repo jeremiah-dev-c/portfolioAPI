@@ -1,0 +1,15 @@
+import { Link } from 'react-router-dom'
+
+const ProjectCard = ({ project }) => {
+    return (
+        <article className="card">
+            <h2>
+                <Link to={`/projects/${project.id}`}>{project.titel}</Link>
+            </h2>
+            <p>{project.categorie}</p>
+            <p>{project.beschrijving}</p>
+        </article>
+    )
+}
+
+export default ProjectCard
