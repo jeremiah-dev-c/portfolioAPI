@@ -403,3 +403,23 @@ footer {
   color: #444444;
   margin-bottom: 1rem;
 }
+
+.blog-post a {
+  color: #111111;
+  text-decoration: none;
+}
+
+.blog-post a:hover,
+.blog-post a:focus-visible {
+  text-decoration: underline;
+}
+
+.blog-post .meta {
+  color: #666666;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.inhoud {
+  white-space: pre-line;
+}
