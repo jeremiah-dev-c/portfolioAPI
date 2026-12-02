@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using PortfolioApi.Dtos;
+using System.Security.Claims;
 
 namespace PortfolioApi.Endpoints;
 
@@ -11,6 +12,8 @@ public static class AuthEndpoints
 
         group.MapPost("/register", Register);
         group.MapPost("/login", Login);
+        group.MapGet("/me", Me).RequireAuthorization();
+        group.MapPost("/logout", Logout);
     }
 
     private static async Task<IResult> Register(RegisterRequest request, UserManager<IdentityUser> userManager)
@@ -41,6 +44,24 @@ public static class AuthEndpoints
             return TypedResults.Unauthorized();
         }
 
+        return TypedResults.Ok();
+    }
+    
+    private static async Task<IResult> Me(ClaimsPrincipal principal, UserManager<IdentityUser> userManager)
+    {
+        var user = await userManager.GetUserAsync(principal);
+        if (user is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var roles = await userManager.GetRolesAsync(user);
+        return TypedResults.Ok(new { email = user.Email, roles });
+    }
+
+    private static async Task<IResult> Logout(SignInManager<IdentityUser> signInManager)
+    {
+        await signInManager.SignOutAsync();
         return TypedResults.Ok();
     }
 }
