@@ -423,3 +423,77 @@ footer {
 .inhoud {
   white-space: pre-line;
 }
+
+nav span {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+nav button {
+  background: none;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+nav button:hover,
+nav button:focus-visible {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+
+.detail form {
+  max-width: 420px;
+  margin-top: 1.5rem;
+}
+
+.detail form p {
+  margin: 0 0 1.2rem;
+}
+
+.detail form label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+}
+
+.detail form input,
+.detail form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+
+.detail form input:focus,
+.detail form textarea:focus {
+  outline: 2px solid #111;
+  outline-offset: 1px;
+}
+
+.detail form button {
+  background: #111;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.75rem 1.6rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.detail form button:hover:not(:disabled) {
+  background: #333;
+}
+
+.detail form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

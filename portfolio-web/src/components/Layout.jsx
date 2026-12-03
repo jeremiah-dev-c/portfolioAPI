@@ -1,4 +1,5 @@
 import { Link, Outlet } from 'react-router-dom'
+import AuthMenu from './AuthMenu'
 
 const Layout = () => {
     return (
@@ -9,6 +10,7 @@ const Layout = () => {
                         <li><Link to="/">Whoami</Link></li>
                         <li><Link to="/projects">Projecten</Link></li>
                         <li><Link to="/blogposts">Blog</Link></li>
+                        <AuthMenu />
                     </ul>
                 </nav>
             </header>
