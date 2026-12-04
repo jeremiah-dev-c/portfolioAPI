@@ -21,9 +21,14 @@ const ProjectsPage = () => {
     return (
         <>
             {location.state?.melding && <p className="status" role="status">{location.state.melding}</p>}
-            {isEditor && <p><Link to="/projects/new">Nieuw project</Link></p>}
             
             <h1 className="pagina-titel">Projecten</h1>
+
+            {isEditor && (
+                <div className="toolbar">
+                    <Link className="knop" to="/projects/new">+ Nieuw project</Link>
+                </div>
+            )}
 
             {loading && <p className="status" role="status">Laden...</p>}
             {error && (

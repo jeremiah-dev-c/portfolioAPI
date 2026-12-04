@@ -1,3 +1,5 @@
+import { getErrorMessage } from './errors'
+
 export const getBlogposts = async () => {
     const response = await fetch('/api/blogposts')
 
@@ -20,4 +22,35 @@ export const getBlogpost = async (id) => {
     }
 
     return response.json()
+}
+
+export const createBlogpost = async (blogpost) => {
+    const response = await fetch('/api/blogposts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(blogpost),
+    })
+    if (!response.ok) {
+        throw new Error(await getErrorMessage(response))
+    }
+    return response.json()
+}
+
+export const updateBlogpost = async (id, blogpost) => {
+    const response = await fetch(`/api/blogposts/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(blogpost),
+    })
+    if (!response.ok) {
+        throw new Error(await getErrorMessage(response))
+    }
+    return response.json()
+}
+
+export const deleteBlogpost = async (id) => {
+    const response = await fetch(`/api/blogposts/${id}`, { method: 'DELETE' })
+    if (!response.ok) {
+        throw new Error(await getErrorMessage(response))
+    }
 }

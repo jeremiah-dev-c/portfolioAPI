@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getBlogpost } from '../api/blogposts.js'
+import BlogpostActions from '../components/BlogpostActions.jsx'
 
 const BlogpostDetail = ({ id }) => {
     const [blogpost, setBlogpost] = useState(null)
@@ -50,6 +51,7 @@ const BlogpostDetail = ({ id }) => {
                 {new Date(blogpost.publicatiedatum).toLocaleDateString('nl-NL')}
             </p>
             <p className="inhoud">{blogpost.inhoud}</p>
+            <BlogpostActions id={blogpost.id} />
         </article>
     )
 }

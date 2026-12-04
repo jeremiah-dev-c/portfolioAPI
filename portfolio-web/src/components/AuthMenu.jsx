@@ -11,10 +11,10 @@ const AuthMenu = () => {
 
     if (!user) {
         return (
-            <>
-                <li><Link to="/login">Inloggen</Link></li>
-                <li><Link to="/register">Registreren</Link></li>
-            </>
+            <li className="auth-menu">
+                <Link to="/login">Inloggen</Link>
+                <Link to="/register">Registreren</Link>
+            </li>
         )
     }
 
@@ -24,10 +24,10 @@ const AuthMenu = () => {
     }
 
     return (
-        <>
-            <li><span>{user.email} ({user.roles.join(', ')})</span></li>
-            <li><button type="button" onClick={handleLogout}>Uitloggen</button></li>
-        </>
+        <li className="auth-menu">
+            <span>{user.email} ({user.roles.join(', ')})</span>
+            <button type="button" onClick={handleLogout}>Uitloggen</button>
+        </li>
     )
 }
 

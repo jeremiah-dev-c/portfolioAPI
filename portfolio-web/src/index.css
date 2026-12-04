@@ -514,3 +514,95 @@ nav button:focus-visible {
   font: inherit;
   cursor: pointer;
 }
+
+header {
+  position: relative;
+}
+
+.auth-menu {
+  position: absolute;
+  right: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  list-style: none;
+}
+
+@media (max-width: 1000px) {
+  .auth-menu {
+    position: static;
+    transform: none;
+  }
+}
+
+.detail:has(form) {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
+}
+
+.detail:has(form) h1 {
+  text-align: center;
+}
+
+.detail:has(form) form {
+  max-width: none;
+}
+
+p.status.status-fout {
+  color: #c0392b;
+  font-weight: 500;
+}
+
+.detail form p.status {
+  text-align: left;
+  margin-top: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.knop {
+  display: inline-block;
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 0.7rem 1.5rem;
+  border-radius: 999px;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.knop:hover,
+.knop:focus-visible {
+  background: #333;
+  transform: translateY(-2px);
+}
+
+.acties a {
+  color: #111;
+  text-decoration: none;
+  font-weight: 500;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  padding: 0.6rem 1.4rem;
+  transition: border-color 0.2s;
+}
+
+.acties a:hover,
+.acties a:focus-visible {
+  border-color: #111;
+}
+
+.acties button:hover,
+.acties button:focus-visible {
+  background: #333;
+}
