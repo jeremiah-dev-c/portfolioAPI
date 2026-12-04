@@ -5,9 +5,11 @@ import ProjectsPage from './pages/ProjectsPage.jsx'
 import ProjectDetailPage from './pages/ProjectDetailPage.jsx'
 import BlogpostsPage from './pages/BlogpostsPage.jsx'
 import BlogpostDetailPage from './pages/BlogpostDetailPage.jsx'
-import NotFoundPage from './pages/NotFoundPage.jsx'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import NewProjectPage from './pages/NewProjectPage'
+import EditProjectPage from './pages/EditProjectPage'
+import NotFoundPage from './pages/NotFoundPage.jsx'
 
 const App = () => {
     return (
@@ -20,6 +22,8 @@ const App = () => {
                 <Route path="/blogposts/:id" element={<BlogpostDetailPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                <Route path="/projects/new" element={<NewProjectPage />} />
+                <Route path="/projects/:id/edit" element={<EditProjectPage />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Route>
         </Routes>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getProject } from '../api/projects.js'
+import ProjectActions from '../components/ProjectActions.jsx'
 
 const ProjectDetail = ({ id }) => {
     const [project, setProject] = useState(null)
@@ -53,6 +54,7 @@ const ProjectDetail = ({ id }) => {
             <a href={project.gitHubUrl} target="_blank" rel="noreferrer">
                 Bekijk op GitHub
             </a>
+            <ProjectActions id={project.id} />
         </article>
     )
 }

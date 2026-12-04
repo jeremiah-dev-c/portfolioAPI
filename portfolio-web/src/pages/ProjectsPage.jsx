@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
 import { getProjects } from '../api/projects.js'
 import ProjectCard from '../components/ProjectCard.jsx'
+import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 
 const ProjectsPage = () => {
     const [projects, setProjects] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
+    const location = useLocation()
+    const { isEditor } = useAuth()
 
     useEffect(() => {
         getProjects()
@@ -16,6 +20,9 @@ const ProjectsPage = () => {
 
     return (
         <>
+            {location.state?.melding && <p className="status" role="status">{location.state.melding}</p>}
+            {isEditor && <p><Link to="/projects/new">Nieuw project</Link></p>}
+            
             <h1 className="pagina-titel">Projecten</h1>
 
             {loading && <p className="status" role="status">Laden...</p>}

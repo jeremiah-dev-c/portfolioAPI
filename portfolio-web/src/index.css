@@ -497,3 +497,20 @@ nav button:focus-visible {
   opacity: 0.6;
   cursor: wait;
 }
+
+.acties {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 2rem;
+}
+
+.acties button {
+  background: #111;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.6rem 1.4rem;
+  font: inherit;
+  cursor: pointer;
+}
