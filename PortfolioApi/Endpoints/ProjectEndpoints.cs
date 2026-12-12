@@ -1,5 +1,6 @@
 using PortfolioApi.Dtos;
 using PortfolioApi.Services;
+using PortfolioApi.Security;
 
 namespace PortfolioApi.Endpoints;
 
@@ -7,7 +8,7 @@ public static class ProjectEndpoints
 {
     public static void MapProjectEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/projects").WithTags("Projects");
+        var group = app.MapGroup("/api/projects").WithTags("Projects").AddEndpointFilter<CsrfFilter>();
 
         group.MapGet("/", GetAll);
         group.MapGet("/{id:int}", GetById);

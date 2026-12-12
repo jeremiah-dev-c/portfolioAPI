@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using PortfolioApi.Data;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 
 namespace PortfolioApi.Tests;
 
@@ -38,6 +39,10 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
                 options.UseSqlite(_connection));
         });
     }
+    public new HttpClient CreateClient() =>
+        CreateDefaultClient(new CsrfTokenHandler(), new CookieContainerHandler());
+
+    public HttpClient CreateClientZonderCsrf() => base.CreateClient();
     
     public async Task<HttpClient> CreateClientAsRoleAsync(string role)
     {

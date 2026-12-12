@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using PortfolioApi.Dtos;
 using System.Security.Claims;
+using PortfolioApi.Security;
 
 namespace PortfolioApi.Endpoints;
 
@@ -8,7 +9,7 @@ public static class AuthEndpoints
 {
     public static void MapAuthEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/auth").WithTags("Auth");
+        var group = app.MapGroup("/api/auth").WithTags("Auth").AddEndpointFilter<CsrfFilter>();
 
         group.MapPost("/register", Register);
         group.MapPost("/login", Login);

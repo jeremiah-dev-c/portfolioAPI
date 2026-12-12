@@ -23,7 +23,9 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBlogpostService, BlogpostService>();
 
-builder.Services.AddValidation();   
+builder.Services.AddValidation();
+
+builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -61,6 +63,7 @@ app.UseAuthorization();
 app.MapProjectEndpoints();
 app.MapBlogpostEndpoints();
 app.MapAuthEndpoints();
+app.MapSecurityEndpoints();
 
 app.Run();
 

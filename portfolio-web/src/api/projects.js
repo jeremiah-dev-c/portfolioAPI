@@ -1,4 +1,5 @@
 import { getErrorMessage } from './errors'
+import { writeRequest } from './http'
 
 export const getProjects = async () => {
     const response = await fetch('/api/projects')
@@ -25,11 +26,7 @@ export const getProject = async (id) => {
 }
 
 export const createProject = async (project) => {
-    const response = await fetch('/api/projects', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(project),
-    })
+    const response = await writeRequest('/api/projects', 'POST', project)
     if (!response.ok) {
         throw new Error(await getErrorMessage(response))
     }
@@ -37,11 +34,7 @@ export const createProject = async (project) => {
 }
 
 export const updateProject = async (id, project) => {
-    const response = await fetch(`/api/projects/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(project),
-    })
+    const response = await writeRequest(`/api/projects/${id}`, 'PUT', project)
     if (!response.ok) {
         throw new Error(await getErrorMessage(response))
     }
@@ -49,7 +42,7 @@ export const updateProject = async (id, project) => {
 }
 
 export const deleteProject = async (id) => {
-    const response = await fetch(`/api/projects/${id}`, { method: 'DELETE' })
+    const response = await writeRequest(`/api/projects/${id}`, 'DELETE')
     if (!response.ok) {
         throw new Error(await getErrorMessage(response))
     }

@@ -1,3 +1,5 @@
+import { writeRequest } from './http'
+
 export const getMe = async () => {
     const response = await fetch('/api/auth/me')
     if (response.status === 401) {
@@ -10,11 +12,7 @@ export const getMe = async () => {
 }
 
 export const register = async (email, password) => {
-    const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-    })
+    const response = await writeRequest('/api/auth/register', 'POST', { email, password })
     if (!response.ok) {
         const errors = await response.json().catch(() => null)
         if (Array.isArray(errors) && errors.length > 0) {
@@ -25,11 +23,7 @@ export const register = async (email, password) => {
 }
 
 export const login = async (email, password) => {
-    const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-    })
+    const response = await writeRequest('/api/auth/login', 'POST', { email, password })
     if (response.status === 401) {
         throw new Error('E-mail of wachtwoord klopt niet.')
     }
@@ -39,7 +33,7 @@ export const login = async (email, password) => {
 }
 
 export const logout = async () => {
-    const response = await fetch('/api/auth/logout', { method: 'POST' })
+    const response = await writeRequest('/api/auth/logout', 'POST')
     if (!response.ok) {
         throw new Error(`Uitloggen mislukt (status ${response.status})`)
     }

@@ -1,4 +1,5 @@
 import { getErrorMessage } from './errors'
+import { writeRequest } from './http'
 
 export const getBlogposts = async () => {
     const response = await fetch('/api/blogposts')
@@ -25,11 +26,7 @@ export const getBlogpost = async (id) => {
 }
 
 export const createBlogpost = async (blogpost) => {
-    const response = await fetch('/api/blogposts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(blogpost),
-    })
+    const response = await writeRequest('/api/blogposts', 'POST', blogpost)
     if (!response.ok) {
         throw new Error(await getErrorMessage(response))
     }
@@ -37,11 +34,7 @@ export const createBlogpost = async (blogpost) => {
 }
 
 export const updateBlogpost = async (id, blogpost) => {
-    const response = await fetch(`/api/blogposts/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(blogpost),
-    })
+    const response = await writeRequest(`/api/blogposts/${id}`, 'PUT', blogpost)
     if (!response.ok) {
         throw new Error(await getErrorMessage(response))
     }
@@ -49,7 +42,7 @@ export const updateBlogpost = async (id, blogpost) => {
 }
 
 export const deleteBlogpost = async (id) => {
-    const response = await fetch(`/api/blogposts/${id}`, { method: 'DELETE' })
+    const response = await writeRequest(`/api/blogposts/${id}`, 'DELETE')
     if (!response.ok) {
         throw new Error(await getErrorMessage(response))
     }

@@ -1,5 +1,6 @@
 using PortfolioApi.Dtos;
 using PortfolioApi.Services;
+using PortfolioApi.Security;
 
 namespace PortfolioApi.Endpoints;
 
@@ -7,7 +8,7 @@ public static class BlogpostEndpoints
 {
     public static void MapBlogpostEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/blogposts").WithTags("Blogposts");
+        var group = app.MapGroup("/api/blogposts").WithTags("Blogposts").AddEndpointFilter<CsrfFilter>();
 
         group.MapGet("/", GetAll);
         group.MapGet("/{id:int}", GetById);
