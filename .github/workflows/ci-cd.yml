@@ -1,0 +1,105 @@
+name: CI-CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  REGISTRY: jeremiahportfolio.azurecr.io
+  RESOURCE_GROUP: rg-portfolio
+  SQL_SERVER: sql-jeremiah-pf
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Run backend tests
+        run: dotnet test PortfolioApi.sln --configuration Release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: portfolio-web/package-lock.json
+      - name: Install frontend packages
+        run: npm ci
+        working-directory: portfolio-web
+      - name: Build frontend
+        run: npm run build
+        working-directory: portfolio-web
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Log in to Azure Container Registry
+        run: az acr login --name jeremiahportfolio
+      - name: Build and push API image
+        run: |
+          docker build -f PortfolioApi/Dockerfile -t $REGISTRY/api:${{ github.sha }} .
+          docker push $REGISTRY/api:${{ github.sha }}
+      - name: Build and push web image
+        run: |
+          docker build -t $REGISTRY/web:${{ github.sha }} portfolio-web
+          docker push $REGISTRY/web:${{ github.sha }}
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    env:
+      CONN: Server=tcp:sql-jeremiah-pf.database.windows.net,1433;Initial Catalog=PortfolioDb;User ID=portfolioadmin;Password=${{ secrets.SQL_ADMIN_PASSWORD }};Encrypt=True;TrustServerCertificate=False;Connection Timeout=60;
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build EF migrations bundle
+        run: |
+          dotnet tool install --global dotnet-ef
+          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          dotnet ef migrations bundle --project PortfolioApi --self-contained -r linux-x64 --force --output efbundle
+      - name: Open SQL firewall for this runner
+        run: |
+          RUNNER_IP=$(curl -s https://api.ipify.org)
+          az sql server firewall-rule create --resource-group $RESOURCE_GROUP --server $SQL_SERVER --name runner-${{ github.run_id }} --start-ip-address $RUNNER_IP --end-ip-address $RUNNER_IP
+      - name: Apply migrations
+        run: ./efbundle --connection "$CONN"
+      - name: Close SQL firewall
+        if: always()
+        run: az sql server firewall-rule delete --resource-group $RESOURCE_GROUP --server $SQL_SERVER --name runner-${{ github.run_id }} --yes
+      - name: Update registry credentials on container apps
+        run: |
+          ACR_USER=$(az acr credential show --name jeremiahportfolio --query username -o tsv)
+          ACR_PASS=$(az acr credential show --name jeremiahportfolio --query "passwords[0].value" -o tsv)
+          echo "::add-mask::$ACR_PASS"
+          for app in api web; do
+            az containerapp registry set --name $app --resource-group $RESOURCE_GROUP --server $REGISTRY --username $ACR_USER --password $ACR_PASS
+          done
+      - name: Deploy API
+        run: az containerapp update --name api --resource-group $RESOURCE_GROUP --image $REGISTRY/api:${{ github.sha }}
+      - name: Deploy web
+        run: az containerapp update --name web --resource-group $RESOURCE_GROUP --image $REGISTRY/web:${{ github.sha }}
