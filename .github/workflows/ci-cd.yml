@@ -77,7 +77,7 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Restore packages
-          run: dotnet restore PortfolioApi.sln
+        run: dotnet restore PortfolioApi.sln
       - name: Build EF migrations bundle
         run: |
           dotnet tool install --global dotnet-ef
