@@ -118,4 +118,4 @@ jobs:
           }
           API_SECRETS=$(jq -n --arg conn "$CONN" '[{name:"dbconn",value:$conn}]')
           deploy api "$REGISTRY/api:${{ github.sha }}" '[{"name":"ConnectionStrings__PortfolioDb","secretRef":"dbconn"},{"name":"Cookies__AlwaysSecure","value":"true"}]' "$API_SECRETS"
-          deploy web "$REGISTRY/web:${{ github.sha }}" '[{"name":"API_URL","value":"https://api"}]' '[]'
+          deploy web "$REGISTRY/web:${{ github.sha }}" '[{"name":"API_URL","value":"https://api.ashysand-e8d4a682.germanywestcentral.azurecontainerapps.io"}]' '[]'
