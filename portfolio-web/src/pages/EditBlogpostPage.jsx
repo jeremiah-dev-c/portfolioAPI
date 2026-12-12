@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getBlogpost, updateBlogpost } from '../api/blogposts'
-import EditorOnly from '../components/EditorOnly'
 import BlogpostForm from '../components/BlogpostForm'
 
 const EditBlogpost = ({ id }) => {
@@ -52,9 +51,7 @@ const EditBlogpostPage = () => {
   return (
     <section className="detail">
       <h1>Blogpost wijzigen</h1>
-      <EditorOnly>
-        <EditBlogpost key={id} id={id} />
-      </EditorOnly>
+      <EditBlogpost key={id} id={id} />
     </section>
   )
 }

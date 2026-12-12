@@ -11,6 +11,7 @@ import NewProjectPage from './pages/NewProjectPage'
 import EditProjectPage from './pages/EditProjectPage'
 import NewBlogpostPage from './pages/NewBlogpostPage'
 import EditBlogpostPage from './pages/EditBlogpostPage'
+import RequireEditor from './components/RequireEditor'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
 const App = () => {
@@ -24,10 +25,12 @@ const App = () => {
                 <Route path="/blogposts/:id" element={<BlogpostDetailPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
-                <Route path="/projects/new" element={<NewProjectPage />} />
-                <Route path="/projects/:id/edit" element={<EditProjectPage />} />
-                <Route path="/blogposts/new" element={<NewBlogpostPage />} />
-                <Route path="/blogposts/:id/edit" element={<EditBlogpostPage />} />
+                <Route element={<RequireEditor />}>
+                    <Route path="/projects/new" element={<NewProjectPage />} />
+                    <Route path="/projects/:id/edit" element={<EditProjectPage />} />
+                    <Route path="/blogposts/new" element={<NewBlogpostPage />} />
+                    <Route path="/blogposts/:id/edit" element={<EditBlogpostPage />} />
+                </Route>
                 <Route path="*" element={<NotFoundPage />} />
             </Route>
         </Routes>

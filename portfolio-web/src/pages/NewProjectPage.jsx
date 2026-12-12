@@ -1,5 +1,4 @@
 import { createProject } from '../api/projects'
-import EditorOnly from '../components/EditorOnly'
 import ProjectForm from '../components/ProjectForm'
 
 const initial = {
@@ -14,14 +13,12 @@ const NewProjectPage = () => {
     return (
         <section className="detail">
             <h1>Nieuw project</h1>
-            <EditorOnly>
-                <ProjectForm
-                    initial={initial}
-                    submitLabel="Project toevoegen"
-                    onSubmit={createProject}
-                    resetAfterSave
-                />
-            </EditorOnly>
+            <ProjectForm
+                initial={initial}
+                submitLabel="Project toevoegen"
+                onSubmit={createProject}
+                resetAfterSave
+            />
         </section>
     )
 }

@@ -8,6 +8,7 @@ const ProjectCard = ({ project }) => {
             </h2>
             <p>{project.categorie}</p>
             <p>{project.beschrijving}</p>
+            <p className="meer" aria-hidden="true">Bekijk project →</p>
         </article>
     )
 }

@@ -606,3 +606,37 @@ p.status.status-fout {
 .acties button:focus-visible {
   background: #333;
 }
+
+.card,
+.blog-post.klikbaar {
+  cursor: pointer;
+}
+
+.blog-post.klikbaar {
+  position: relative;
+}
+
+.blog-post.klikbaar a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card:hover h2 a,
+.blog-post.klikbaar:hover h2 a {
+  color: #1f3a5f;
+  text-decoration: underline;
+}
+
+.card .meer,
+.blog-post .meer {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1f3a5f;
+}
+
+.card:hover .meer,
+.blog-post.klikbaar:hover .meer {
+  text-decoration: underline;
+}

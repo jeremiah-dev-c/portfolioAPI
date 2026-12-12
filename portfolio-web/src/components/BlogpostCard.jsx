@@ -7,7 +7,7 @@ const BlogpostCard = ({ blogpost }) => {
             : blogpost.inhoud
 
     return (
-        <article className="blog-post">
+        <article className="blog-post klikbaar">
             <h2>
                 <Link to={`/blogposts/${blogpost.id}`}>{blogpost.titel}</Link>
             </h2>
@@ -15,6 +15,7 @@ const BlogpostCard = ({ blogpost }) => {
                 {new Date(blogpost.publicatiedatum).toLocaleDateString('nl-NL')}
             </p>
             <p>{preview}</p>
+            <p className="meer" aria-hidden="true">Lees verder →</p>
         </article>
     )
 }

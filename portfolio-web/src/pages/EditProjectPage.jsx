@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getProject, updateProject } from '../api/projects'
-import EditorOnly from '../components/EditorOnly'
 import ProjectForm from '../components/ProjectForm'
 
 const EditProject = ({ id }) => {
@@ -58,9 +57,7 @@ const EditProjectPage = () => {
     return (
         <section className="detail">
             <h1>Project wijzigen</h1>
-            <EditorOnly>
-                <EditProject key={id} id={id} />
-            </EditorOnly>
+            <EditProject key={id} id={id} />
         </section>
     )
 }

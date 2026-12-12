@@ -1,7 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 
-const EditorOnly = ({ children }) => {
+const RequireEditor = () => {
     const { user, loading, isEditor } = useAuth()
 
     if (loading) {
@@ -24,7 +24,7 @@ const EditorOnly = ({ children }) => {
         )
     }
 
-    return children
+    return <Outlet />
 }
 
-export default EditorOnly
+export default RequireEditor
