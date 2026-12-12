@@ -93,17 +93,28 @@ jobs:
       - name: Close SQL firewall
         if: always()
         run: az sql server firewall-rule delete --resource-group $RESOURCE_GROUP --server $SQL_SERVER --name runner-${{ github.run_id }}
-      - name: Configure registry credentials on container apps
+      - name: Deploy containers
         run: |
           ACR_USER=$(az acr credential show --name jeremiahportfolio --query username -o tsv)
           ACR_PASS=$(az acr credential show --name jeremiahportfolio --query "passwords[0].value" -o tsv)
           echo "::add-mask::$ACR_PASS"
-          for app in api web; do
-            az containerapp secret set --name $app --resource-group $RESOURCE_GROUP --secrets acr-password=$ACR_PASS > /dev/null
-            APP_ID=$(az containerapp show --name $app --resource-group $RESOURCE_GROUP --query id -o tsv)
-            az rest --method patch --url "https://management.azure.com${APP_ID}?api-version=2024-03-01" --body "{\"properties\":{\"configuration\":{\"registries\":[{\"server\":\"$REGISTRY\",\"username\":\"$ACR_USER\",\"passwordSecretRef\":\"acr-password\"}]}}}" > /dev/null
-          done
-      - name: Deploy API
-        run: az containerapp update --name api --resource-group $RESOURCE_GROUP --image $REGISTRY/api:${{ github.sha }}
-      - name: Deploy web
-        run: az containerapp update --name web --resource-group $RESOURCE_GROUP --image $REGISTRY/web:${{ github.sha }}
+          deploy() {
+            APP=$1
+            IMAGE=$2
+            ENVJSON=$3
+            az containerapp secret set --name $APP --resource-group $RESOURCE_GROUP --secrets acr-password=$ACR_PASS -o none
+            APP_ID=$(az containerapp show --name $APP --resource-group $RESOURCE_GROUP --query id -o tsv)
+            BODY="{\"properties\":{\"configuration\":{\"registries\":[{\"server\":\"$REGISTRY\",\"username\":\"$ACR_USER\",\"passwordSecretRef\":\"acr-password\"}]},\"template\":{\"containers\":[{\"name\":\"$APP\",\"image\":\"$IMAGE\",\"env\":$ENVJSON,\"resources\":{\"cpu\":0.25,\"memory\":\"0.5Gi\"}}]}}}"
+            az rest --method patch --url "https://management.azure.com${APP_ID}?api-version=2024-03-01" --body "$BODY" -o none
+            sleep 15
+            for i in $(seq 1 40); do
+              STATE=$(az containerapp show --name $APP --resource-group $RESOURCE_GROUP --query properties.provisioningState -o tsv)
+              if [ "$STATE" = "Succeeded" ]; then break; fi
+              if [ "$STATE" = "Failed" ]; then echo "Deploy of $APP failed"; exit 1; fi
+              sleep 6
+            done
+            CURRENT=$(az containerapp show --name $APP --resource-group $RESOURCE_GROUP --query "properties.template.containers[0].image" -o tsv)
+            if [ "$CURRENT" != "$IMAGE" ]; then echo "$APP runs $CURRENT, expected $IMAGE"; exit 1; fi
+          }
+          deploy api "$REGISTRY/api:${{ github.sha }}" '[{"name":"ConnectionStrings__PortfolioDb","secretRef":"dbconn"},{"name":"Cookies__AlwaysSecure","value":"true"}]'
+          deploy web "$REGISTRY/web:${{ github.sha }}" '[{"name":"API_URL","value":"https://api"}]'
