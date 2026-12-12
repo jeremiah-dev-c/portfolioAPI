@@ -18,7 +18,7 @@ const Layout = () => {
                 <Outlet />
             </main>
             <footer>
-                <p>© 2026 Jeremiah Okyere</p>
+                <p>© 2026 Jeremiah Okyere · versie 2</p>
             </footer>
         </>
     )
