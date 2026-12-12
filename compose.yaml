@@ -1,0 +1,32 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+
+  api:
+    build:
+      context: .
+      dockerfile: PortfolioApi/Dockerfile
+    restart: on-failure
+    environment:
+      ConnectionStrings__PortfolioDb: "Server=db,1433;Database=PortfolioDb;User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=True"
+    depends_on:
+      - db
+
+  web:
+    build: portfolio-web
+    environment:
+      API_URL: http://api:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api
+
+volumes:
+  sqldata:

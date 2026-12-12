@@ -6,3 +6,4 @@ riderModule.iml
 .idea/
 portfolio-web/localhost.pem
 portfolio-web/localhost.key
+.env
