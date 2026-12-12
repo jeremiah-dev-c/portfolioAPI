@@ -102,19 +102,20 @@ jobs:
             APP=$1
             IMAGE=$2
             ENVJSON=$3
-            az containerapp secret set --name $APP --resource-group $RESOURCE_GROUP --secrets acr-password=$ACR_PASS -o none
+            EXTRA=$4
             APP_ID=$(az containerapp show --name $APP --resource-group $RESOURCE_GROUP --query id -o tsv)
-            BODY="{\"properties\":{\"configuration\":{\"registries\":[{\"server\":\"$REGISTRY\",\"username\":\"$ACR_USER\",\"passwordSecretRef\":\"acr-password\"}]},\"template\":{\"containers\":[{\"name\":\"$APP\",\"image\":\"$IMAGE\",\"env\":$ENVJSON,\"resources\":{\"cpu\":0.25,\"memory\":\"0.5Gi\"}}]}}}"
+            BODY=$(jq -n --arg server "$REGISTRY" --arg user "$ACR_USER" --arg pass "$ACR_PASS" --arg app "$APP" --arg image "$IMAGE" --argjson env "$ENVJSON" --argjson extra "$EXTRA" '{properties:{configuration:{secrets:([{name:"acr-password",value:$pass}] + $extra),registries:[{server:$server,username:$user,passwordSecretRef:"acr-password"}]},template:{containers:[{name:$app,image:$image,env:$env,resources:{cpu:0.25,memory:"0.5Gi"}}]}}}')
             az rest --method patch --url "https://management.azure.com${APP_ID}?api-version=2024-03-01" --body "$BODY" -o none
             sleep 15
             for i in $(seq 1 40); do
               STATE=$(az containerapp show --name $APP --resource-group $RESOURCE_GROUP --query properties.provisioningState -o tsv)
-              if [ "$STATE" = "Succeeded" ]; then break; fi
-              if [ "$STATE" = "Failed" ]; then echo "Deploy of $APP failed"; exit 1; fi
+              CURRENT=$(az containerapp show --name $APP --resource-group $RESOURCE_GROUP --query "properties.template.containers[0].image" -o tsv)
+              if [ "$STATE" = "Succeeded" ] && [ "$CURRENT" = "$IMAGE" ]; then break; fi
               sleep 6
             done
-            CURRENT=$(az containerapp show --name $APP --resource-group $RESOURCE_GROUP --query "properties.template.containers[0].image" -o tsv)
-            if [ "$CURRENT" != "$IMAGE" ]; then echo "$APP runs $CURRENT, expected $IMAGE"; exit 1; fi
+            echo "$APP: state=$STATE image=$CURRENT"
+            if [ "$STATE" != "Succeeded" ] || [ "$CURRENT" != "$IMAGE" ]; then exit 1; fi
           }
-          deploy api "$REGISTRY/api:${{ github.sha }}" '[{"name":"ConnectionStrings__PortfolioDb","secretRef":"dbconn"},{"name":"Cookies__AlwaysSecure","value":"true"}]'
-          deploy web "$REGISTRY/web:${{ github.sha }}" '[{"name":"API_URL","value":"https://api"}]'
+          API_SECRETS=$(jq -n --arg conn "$CONN" '[{name:"dbconn",value:$conn}]')
+          deploy api "$REGISTRY/api:${{ github.sha }}" '[{"name":"ConnectionStrings__PortfolioDb","secretRef":"dbconn"},{"name":"Cookies__AlwaysSecure","value":"true"}]' "$API_SECRETS"
+          deploy web "$REGISTRY/web:${{ github.sha }}" '[{"name":"API_URL","value":"https://api"}]' '[]'
